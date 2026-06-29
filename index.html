@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Matrix-Pro</title>
+    <style>
+        body { 
+            margin: 30px 3px 0 3px; 
+            background: #0c0d0f; 
+            color: #00e5ff; 
+            font-family: 'Courier New', Courier, monospace; 
+        }
+        textarea { 
+            width: 100%; height: 150px; 
+            background: #1a1a1a; border: 1px solid #ff00ff; 
+            color: #fff; padding: 10px; border-radius: 5px; box-sizing: border-box;
+        }
+        .controls { margin: 15px 0; display: flex; gap: 5px; }
+        button { 
+            flex: 1; padding: 10px; border: none; cursor: pointer; 
+            font-weight: bold; border-radius: 3px;
+        }
+        .btn-gen { background: #00e5ff; }
+        .btn-copy { background: #ffd700; color: #000; }
+        #output { 
+            background: #000; color: #fff; padding: 10px; 
+            border: 1px solid #ffd700; height: 200px;
+            width: 100%; box-sizing: border-box; font-size: 11px;
+            white-space: pre; overflow: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <h2 style="color: #ff00ff; text-align: center;">MATRIX-PRO GENERATOR</h2>
+    <textarea id="rawInput" placeholder="Dán danh sách (Tên, SĐT) tại đây..."></textarea>
+    
+    <div class="controls">
+        <input type="text" id="className" value="SKY-KID" style="width: 30%; background:#1a1a1a; color:#fff; border: 1px solid #00e5ff;">
+        <button class="btn-gen" onclick="generate()">TẠO MÃ</button>
+        <button class="btn-copy" onclick="copyCode()">COPY MÃ</button>
+    </div>
+
+    <textarea id="output" readonly></textarea>
+
+    <script>
+        function generate() {
+            const input = document.getElementById('rawInput').value;
+            const className = document.getElementById('className').value;
+            const lines = input.split('\n');
+            let htmlResult = "";
+            let count = 1;
+
+            lines.forEach(line => {
+                // Tách theo dấu tab, dấu phẩy hoặc khoảng trắng lớn
+                let parts = line.trim().split(/,|\t|\s{3,}/);
+                if (parts.length >= 2) {
+                    let name = parts[0].trim();
+                    let phone = parts[1].replace(/\D/g, ''); 
+                    
+                    if (name && phone) {
+                        htmlResult += `<div class="student-card" id="st${count}">
+                    <div>${count}. ${name}</div>
+                    <div class="btn-group">
+                        <button class="btn-yes" onclick="setAttendance('st${count}', false, '${className}')">Có mặt</button>
+                        <button class="btn-no" onclick="setAttendance('st${count}', true, '${className}')">Vắng</button>
+                        <a href="tel:${phone}" class="btn-call">📞 Gọi</a>
+                    </div>
+                    <select onchange="updateClassAbsentList('${className}')">
+                        <option value="">-- Ghi chú --</option>
+                        <option value="Nghỉ phép">Nghỉ phép</option>
+                        <option value="Đi muộn">Đi muộn</option>
+                        <option value="Quên sách">Quên sách</option>
+                    </select>
+                </div>\n\n`;
+                        count++;
+                    }
+                }
+            });
+            document.getElementById('output').value = htmlResult;
+        }
+
+        function copyCode() {
+            const output = document.getElementById('output');
+            output.select();
+            document.execCommand('copy');
+            alert('Đã copy mã!');
+        }
+    </script>
+</body>
+</html>
